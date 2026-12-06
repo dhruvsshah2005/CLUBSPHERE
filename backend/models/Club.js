@@ -25,6 +25,11 @@ const clubSchema = new mongoose.Schema({
     ref: 'User',
     required: [true, 'A club must be mapped to an active Club Leader.']
   },
+  leaderEmail: {
+    type: String,
+    lowercase: true,
+    trim: true
+  },
   budget: {
     allocated: { type: Number, default: 0 },
     spent: { type: Number, default: 0 }

@@ -22,6 +22,7 @@ exports.createClub = catchAsync(async (req, res, next) => {
     description,
     category,
     leader: leaderUser._id,
+    leaderEmail: leaderUser.email.toLowerCase(),
     budget: { allocated: 50000, spent: 0 } // Initialize with a standard starting budget
   });
 
@@ -85,5 +86,54 @@ exports.updateRecruitmentSettings = catchAsync(async (req, res, next) => {
     status: 'success',
     message: 'Club recruitment settings successfully updated.',
     data: { club }
+  });
+});
+
+// 4. Faculty-Only: Reassign a Club's Leader by Email
+exports.reassignClubLeader = catchAsync(async (req, res, next) => {
+  const { clubId } = req.params;
+  const { leaderEmail } = req.body;
+
+  if (!leaderEmail || !leaderEmail.trim()) {
+    return next(new AppError('Please provide the new leader email address.', 400));
+  }
+
+  const normalizedEmail = leaderEmail.trim().toLowerCase();
+  const newLeader = await User.findOne({ email: normalizedEmail });
+  if (!newLeader) {
+    return next(new AppError('No user found with that email address to assign as Leader.', 404));
+  }
+
+  const club = await Club.findById(clubId);
+  if (!club) {
+    return next(new AppError('Target club profile not located.', 404));
+  }
+
+  const previousLeaderId = club.leader;
+
+  // Promote new leader and link club
+  if (newLeader.role === 'student') {
+    newLeader.role = 'club_leader';
+    await newLeader.save({ validateBeforeSave: false });
+  }
+
+  club.leader = newLeader._id;
+  club.leaderEmail = newLeader.email.toLowerCase();
+  await club.save();
+
+  // If the previous leader exists and no longer leads any other club, revert role to student
+  if (previousLeaderId && previousLeaderId.toString() !== newLeader._id.toString()) {
+    const stillLeadsAnother = await Club.exists({ leader: previousLeaderId });
+    if (!stillLeadsAnother) {
+      await User.findByIdAndUpdate(previousLeaderId, { role: 'student' });
+    }
+  }
+
+  const populatedClub = await Club.findById(club._id).populate('leader', 'name email');
+
+  res.status(200).json({
+    status: 'success',
+    message: `Leader reassigned to ${newLeader.email}.`,
+    data: { club: populatedClub }
   });
 });

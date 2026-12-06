@@ -327,7 +327,7 @@ const StudentDashboard = () => {
       {/* 1. Left Sidebar Navigation Panel */}
       <aside className="w-full md:w-64 border-b md:border-b-0 md:border-r border-slate-900 bg-slate-950/40 backdrop-blur-md flex flex-col shrink-0">
         <div className="p-6 border-b border-slate-900 flex items-center gap-3">
-          <div className="p-2.5 bg-gradient-to-br from-indigo-600 to-purple-600 text-white rounded-xl shadow-lg shadow-indigo-600/15">
+          <div className="p-2.5 bg-linear-to-br from-indigo-600 to-purple-600 text-white rounded-xl shadow-lg shadow-indigo-600/15">
             <Sparkles className="h-5 w-5" />
           </div>
           <div>
@@ -421,7 +421,7 @@ const StudentDashboard = () => {
       <main className="flex-1 p-6 md:p-8 space-y-8 overflow-y-auto max-h-screen">
         
         {/* Welcome Section */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-br from-slate-900/40 to-slate-900/10 border border-slate-900 p-6 rounded-3xl relative overflow-hidden">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-linear-to-br from-slate-900/40 to-slate-900/10 border border-slate-900 p-6 rounded-3xl relative overflow-hidden">
           <div className="absolute top-0 right-0 w-80 h-80 bg-indigo-500/5 rounded-full blur-3xl -z-10 animate-pulseGlow" />
           <div>
             <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight">
@@ -831,7 +831,7 @@ const StudentDashboard = () => {
               <X className="h-5 w-5" />
             </button>
 
-            <div className="border-4 border-double border-amber-500/20 p-8 rounded-2xl bg-gradient-to-b from-slate-950 to-slate-900 space-y-6 relative">
+            <div className="border-4 border-double border-amber-500/20 p-8 rounded-2xl bg-linear-to-b from-slate-950 to-slate-900 space-y-6 relative">
               <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 bg-slate-900 text-amber-400 text-[10px] font-mono tracking-widest font-black uppercase">
                 Official verified certificate
               </div>

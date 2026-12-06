@@ -5,6 +5,48 @@
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
   --font-display: 'Outfit', sans-serif;
   --background-dark: #020617;
+
+  /* Neutral SaaS Theme Tokens */
+  --bg-page: #0E0E11;
+  --bg-surface: #151518;
+  --bg-surface-hover: #1C1C21;
+  --border-subtle: #26262B;
+  --text-primary: #F4F4F5;
+  --text-secondary: #A1A1AA;
+  --accent: #4F46E5;
+  --accent-hover: #4338CA;
+  --accent-tint: rgba(79, 70, 229, 0.12);
+
+  /* Soft Daylight Theme Tokens */
+  --sd-page-bg: #ECEBF4;
+  --sd-blob-lilac: rgba(216, 208, 247, 0.58);
+  --sd-blob-peach: rgba(251, 216, 198, 0.56);
+  --sd-blob-sky: rgba(207, 230, 248, 0.58);
+  --sd-card-bg: rgba(255, 255, 255, 0.72);
+  --sd-card-border: rgba(255, 255, 255, 0.9);
+  --sd-card-shadow: 0 1px 2px rgba(20, 20, 50, 0.06), 0 8px 24px rgba(20, 20, 50, 0.06);
+  --sd-card-shadow-hover: 0 4px 8px rgba(20, 20, 50, 0.08), 0 12px 28px rgba(20, 20, 50, 0.09);
+  --sd-sidebar-top: #15152B;
+  --sd-sidebar-bottom: #1B1B38;
+  --sd-sidebar-border: rgba(255, 255, 255, 0.06);
+  --sd-sidebar-text: #E8E8F5;
+  --sd-sidebar-muted: #9A9AB8;
+  --sd-sidebar-active-bg: rgba(99, 91, 255, 0.18);
+  --sd-sidebar-hover-bg: rgba(255, 255, 255, 0.05);
+  --sd-sidebar-popover-bg: #1E1E3A;
+  --sd-accent: #4F46E5;
+  --sd-accent-hover: #4338CA;
+  --sd-accent-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+  --sd-text-heading: #14142B;
+  --sd-text-body: #55556F;
+  --sd-text-caption: #666680;
+  --sd-divider: rgba(20, 20, 50, 0.08);
+  --sd-control-bg: rgba(255, 255, 255, 0.85);
+  --sd-control-hover: #FFFFFF;
+  --sd-control-border: rgba(20, 20, 50, 0.1);
+  --sd-track-bg: rgba(20, 20, 50, 0.08);
+  --sd-inset-bg: rgba(255, 255, 255, 0.55);
+  --sd-dot-grid: rgba(20, 20, 43, 0.07);
 }
 
 body {
@@ -94,4 +136,85 @@ h1, h2, h3, h4, h5, h6 {
 .glass-card:hover {
   border-color: rgba(99, 102, 241, 0.25);
   box-shadow: 0 12px 40px 0 rgba(99, 102, 241, 0.08);
+}
+
+/* Soft Daylight Theme Surfaces & Mesh */
+@keyframes sdBlobDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(2%, -2%, 0) scale(1.04);
+  }
+}
+
+.sd-daylight-canvas {
+  position: relative;
+  isolation: isolate;
+}
+
+.sd-daylight-canvas::before {
+  content: '';
+  position: fixed;
+  inset: -110px;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--sd-page-bg);
+  background-image:
+    radial-gradient(42% 42% at 15% 18%, var(--sd-blob-lilac) 0%, transparent 70%),
+    radial-gradient(38% 38% at 86% 14%, var(--sd-blob-sky) 0%, transparent 70%),
+    radial-gradient(44% 44% at 84% 86%, var(--sd-blob-peach) 0%, transparent 70%);
+  filter: blur(100px);
+  animation: sdBlobDrift 50s ease-in-out infinite;
+}
+
+.sd-daylight-canvas::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sd-daylight-canvas::before {
+    animation: none;
+  }
+}
+
+.sd-header-dots {
+  background-image: radial-gradient(var(--sd-dot-grid) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.sd-sidebar {
+  background: linear-gradient(180deg, var(--sd-sidebar-top) 0%, var(--sd-sidebar-bottom) 100%);
+  border-right: 1px solid var(--sd-sidebar-border);
+}
+
+.sd-card {
+  background: var(--sd-card-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--sd-card-border);
+  border-radius: 16px;
+  box-shadow: var(--sd-card-shadow);
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.sd-card:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--sd-card-shadow-hover);
+}
+
+.sd-primary-btn {
+  background-color: var(--sd-accent);
+  box-shadow: var(--sd-accent-shadow);
+  transition: background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.sd-primary-btn:hover {
+  background-color: var(--sd-accent-hover);
 }

@@ -1,5 +1,5 @@
 // frontend/src/pages/LeaderDashboard.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useAuthStore from '../store/authStore';
 import api from '../api';
@@ -24,6 +24,36 @@ const LeaderDashboard = () => {
   const [actionLoading, setActionLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [expandedEventId, setExpandedEventId] = useState(null);
+  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+  const profileMenuRef = useRef(null);
+
+  useEffect(() => {
+    const prevTitle = document.title;
+    document.title = 'Dashboard · ClubOS';
+    return () => {
+      document.title = prevTitle;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isProfileMenuOpen) return;
+    const handleOutsideClick = (e) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(e.target)) {
+        setIsProfileMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setIsProfileMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isProfileMenuOpen]);
   
   // QR code display modal
   const [displayQrEvent, setDisplayQrEvent] = useState(null);
@@ -346,215 +376,255 @@ const LeaderDashboard = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white font-sans flex flex-col md:flex-row">
+    <div
+      className={`min-h-screen font-sans flex flex-col md:flex-row ${
+        activeTab === 'events'
+          ? 'sd-daylight-canvas text-[var(--sd-text-body)]'
+          : 'bg-[var(--bg-page)] text-[var(--text-primary)]'
+      }`}
+    >
       
       {/* 1. Left Sidebar Navigation Panel */}
-      <aside className="w-full md:w-64 border-b md:border-b-0 md:border-r border-slate-900 bg-slate-950/40 backdrop-blur-md flex flex-col shrink-0">
-        <div className="p-6 border-b border-slate-900 flex items-center gap-3">
-          <div className="p-2.5 bg-gradient-to-br from-indigo-600 to-purple-600 text-white rounded-xl shadow-lg shadow-indigo-600/15">
-            <Award className="h-5 w-5" />
+      <aside className="sd-sidebar w-full md:w-64 flex flex-col shrink-0">
+        <div className="px-5 py-4 border-b border-[var(--sd-sidebar-border)] flex items-center gap-3">
+          <div className="h-8 w-8 rounded-[8px] bg-[var(--sd-sidebar-hover-bg)] border border-[var(--sd-sidebar-border)] text-[var(--sd-sidebar-text)] flex items-center justify-center shrink-0">
+            <Award className="h-4 w-4" />
           </div>
-          <div>
-            <h1 className="text-sm font-black tracking-tight uppercase">ClubOS Exec</h1>
-            <p className="text-[10px] text-slate-500 font-mono">Leader Node Control</p>
-          </div>
-        </div>
-
-        {/* User Card */}
-        <div className="p-6 border-b border-slate-900">
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center font-bold text-indigo-400">
-              {currentLeaderName.substring(0, 2).toUpperCase()}
-            </div>
-            <div className="min-w-0 flex-1">
-              <h4 className="text-xs font-bold text-white truncate">{currentLeaderName}</h4>
-              <p className="text-[10px] text-slate-500 truncate">{wallet.name || 'Executive Node'}</p>
-            </div>
+          <div className="min-w-0">
+            <h1 className="text-[14px] font-semibold tracking-tight text-[var(--sd-sidebar-text)] truncate" style={{ fontFamily: 'var(--font-sans)' }}>ClubOS</h1>
+            <p className="text-[12px] text-[var(--sd-sidebar-muted)] truncate">Leader workspace</p>
           </div>
         </div>
 
         {/* Nav Links */}
-        <nav className="p-4 flex-1 space-y-1">
+        <nav className="p-3 flex-1 space-y-1">
           <button
             onClick={() => setActiveTab('events')}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all ${
+            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-[8px] text-[14px] font-medium border-l-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sd-accent)] cursor-pointer ${
               activeTab === 'events' 
-                ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/20' 
-                : 'text-slate-400 hover:text-white hover:bg-slate-900/50'
+                ? 'bg-[var(--sd-sidebar-active-bg)] text-white border-[var(--sd-accent)]' 
+                : 'border-transparent text-[var(--sd-sidebar-muted)] hover:text-[var(--sd-sidebar-text)] hover:bg-[var(--sd-sidebar-hover-bg)]'
             }`}
           >
-            <Calendar className="h-4 w-4" /> Events & Wallet
+            <Calendar className="h-4 w-4 shrink-0" /> Events &amp; budget
           </button>
           <button
             onClick={() => setActiveTab('recruitment')}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all ${
+            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-[8px] text-[14px] font-medium border-l-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sd-accent)] cursor-pointer ${
               activeTab === 'recruitment' 
-                ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/20' 
-                : 'text-slate-400 hover:text-white hover:bg-slate-900/50'
+                ? 'bg-[var(--sd-sidebar-active-bg)] text-white border-[var(--sd-accent)]' 
+                : 'border-transparent text-[var(--sd-sidebar-muted)] hover:text-[var(--sd-sidebar-text)] hover:bg-[var(--sd-sidebar-hover-bg)]'
             }`}
           >
-            <Settings className="h-4 w-4" /> Recruitment Drive
+            <Settings className="h-4 w-4 shrink-0" /> Recruitment
           </button>
           <button
             onClick={() => setActiveTab('kanban')}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all ${
+            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-[8px] text-[14px] font-medium border-l-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sd-accent)] cursor-pointer ${
               activeTab === 'kanban' 
-                ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/20' 
-                : 'text-slate-400 hover:text-white hover:bg-slate-900/50'
+                ? 'bg-[var(--sd-sidebar-active-bg)] text-white border-[var(--sd-accent)]' 
+                : 'border-transparent text-[var(--sd-sidebar-muted)] hover:text-[var(--sd-sidebar-text)] hover:bg-[var(--sd-sidebar-hover-bg)]'
             }`}
           >
-            <KanbanSquare className="h-4 w-4" /> Screening Kanban
+            <KanbanSquare className="h-4 w-4 shrink-0" /> Screening
           </button>
         </nav>
 
-        {/* Portal Switch Option (Only for Club Leaders) */}
-        {user?.role === 'club_leader' && (
-          <div className="p-4 border-t border-slate-900/60 pb-0">
-            <button 
-              type="button"
-              onClick={() => navigate('/dashboard')}
-              className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-indigo-600/10 border border-indigo-500/20 hover:bg-indigo-500 hover:text-white text-indigo-400 text-xs font-bold transition-all shadow-inner"
+        {/* Single Bottom Profile Row with Popover Menu */}
+        <div ref={profileMenuRef} className="mt-auto p-3 border-t border-[var(--sd-sidebar-border)] relative">
+          {isProfileMenuOpen && (
+            <div
+              role="menu"
+              className="absolute bottom-full left-3 right-3 mb-2 rounded-[12px] border border-[var(--sd-sidebar-border)] bg-[var(--sd-sidebar-popover-bg)] p-1.5 shadow-lg space-y-1 z-30"
             >
-              <Layers className="h-4 w-4" /> Go to Student Portal
-            </button>
-          </div>
-        )}
+              {user?.role === 'club_leader' && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setIsProfileMenuOpen(false);
+                    navigate('/dashboard');
+                  }}
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-[8px] text-[13px] font-medium text-[var(--sd-sidebar-text)] hover:bg-[var(--sd-sidebar-hover-bg)] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sd-accent)] cursor-pointer"
+                >
+                  <Layers className="h-4 w-4 shrink-0 text-[var(--sd-sidebar-muted)]" /> Switch to student portal
+                </button>
+              )}
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setIsProfileMenuOpen(false);
+                  logout();
+                }}
+                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-[8px] text-[13px] font-medium text-[var(--sd-sidebar-text)] hover:bg-[var(--sd-sidebar-hover-bg)] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sd-accent)] cursor-pointer"
+              >
+                <LogOut className="h-4 w-4 shrink-0 text-[var(--sd-sidebar-muted)]" /> Sign out
+              </button>
+            </div>
+          )}
 
-        {/* Exit Option */}
-        <div className="p-4 border-t border-slate-900">
-          <button 
-            onClick={logout}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:bg-red-500/10 hover:border-red-500/20 text-slate-400 hover:text-red-400 text-xs font-bold transition-all"
+          <button
+            type="button"
+            aria-expanded={isProfileMenuOpen}
+            aria-haspopup="menu"
+            onClick={() => setIsProfileMenuOpen((prev) => !prev)}
+            className="w-full flex items-center gap-3 px-2.5 py-2 rounded-[8px] hover:bg-[var(--sd-sidebar-hover-bg)] transition-colors duration-150 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sd-accent)] cursor-pointer"
           >
-            <LogOut className="h-4 w-4" /> Terminate Session
+            <div className="h-8 w-8 rounded-[8px] bg-[var(--sd-sidebar-hover-bg)] border border-[var(--sd-sidebar-border)] flex items-center justify-center text-[12px] font-medium text-[var(--sd-sidebar-text)] shrink-0">
+              {currentLeaderName.substring(0, 2).toUpperCase()}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="text-[13px] font-medium text-[var(--sd-sidebar-text)] truncate">{currentLeaderName}</div>
+              <div className="text-[12px] text-[var(--sd-sidebar-muted)] truncate">{wallet.name || 'Club leader'}</div>
+            </div>
+            <ChevronUp className={`h-4 w-4 text-[var(--sd-sidebar-muted)] transition-transform duration-150 shrink-0 ${isProfileMenuOpen ? 'rotate-180' : ''}`} />
           </button>
         </div>
       </aside>
 
       {/* 2. Main Work View Area */}
-      <main className="flex-1 p-6 md:p-8 space-y-8 overflow-y-auto max-h-screen">
+      <main className="flex-1 p-6 md:p-10 space-y-8 overflow-y-auto max-h-screen">
         
         {/* TAB: EVENTS & WALLET */}
         {activeTab === 'events' && (
-          <div className="space-y-8 animate-fadeIn">
-            {/* Top Bar actions */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900/20 border border-slate-900 p-6 rounded-3xl">
+          <div className="max-w-5xl mx-auto space-y-8">
+            {/* Top Bar actions with faint dot-grid */}
+            <div className="sd-header-dots rounded-[16px] px-5 py-5 border border-[var(--sd-card-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 className="text-2xl font-bold tracking-tight">Executive Dashboard</h2>
-                <p className="text-xs text-slate-400 mt-0.5">Welcome back, {currentLeaderName}. Propose events and manage club resource ledgers.</p>
+                <h2 className="text-[28px] leading-9 font-semibold tracking-tight text-[var(--sd-text-heading)]" style={{ fontFamily: 'var(--font-sans)' }}>Dashboard</h2>
+                <p className="text-[14px] text-[var(--sd-text-body)] mt-1">Manage your club&apos;s events and budget.</p>
               </div>
               <button
                 onClick={() => setIsModalOpen(true)}
-                className="inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs uppercase tracking-wider px-4 py-3 rounded-xl transition-all shadow-lg shadow-indigo-600/15 self-start sm:self-center shrink-0"
+                className="sd-primary-btn inline-flex items-center justify-center gap-2 text-white font-medium text-[14px] px-4 py-2.5 rounded-[8px] self-start sm:self-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sd-accent)] focus-visible:ring-offset-2 cursor-pointer"
               >
-                <Plus className="h-4 w-4" /> Propose New Event
+                <Plus className="h-4 w-4" /> New event
               </button>
             </div>
 
             {/* Metrics Row */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="bg-slate-900/40 border border-slate-900 rounded-2xl p-6 space-y-2 relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-24 h-24 bg-indigo-500/5 rounded-full blur-xl" />
-                <div className="flex items-center justify-between text-slate-500">
-                  <span className="text-[10px] font-bold uppercase tracking-widest">Total Proposals</span>
-                  <Calendar className="h-5 w-5 text-indigo-400" />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="sd-card p-5 space-y-3">
+                <div className="flex items-center justify-between text-[var(--sd-text-body)]">
+                  <span className="text-[13px] font-medium">Proposals</span>
+                  <Calendar className="h-4 w-4 text-[var(--sd-text-caption)]" />
                 </div>
-                <div className="text-3xl font-extrabold">{events.length}</div>
-                <p className="text-[10px] text-slate-400 flex items-center gap-1"><TrendingUp className="h-3 w-3 text-emerald-400" /> Event ledger active</p>
+                <div className="text-[26px] leading-8 font-semibold tabular-nums text-[var(--sd-text-heading)]">{events.length}</div>
+                <p className="text-[12px] text-[var(--sd-text-caption)]">Submitted event proposals</p>
               </div>
 
-              <div className="bg-slate-900/40 border border-slate-900 rounded-2xl p-6 space-y-2 relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-500/5 rounded-full blur-xl" />
-                <div className="flex items-center justify-between text-slate-500">
-                  <span className="text-[10px] font-bold uppercase tracking-widest">Remaining Wallet (₹)</span>
-                  <Wallet className="h-5 w-5 text-emerald-400" />
+              <div className="sd-card p-5 space-y-3">
+                <div className="flex items-center justify-between text-[var(--sd-text-body)]">
+                  <span className="text-[13px] font-medium">Available budget</span>
+                  <Wallet className="h-4 w-4 text-[var(--sd-text-caption)]" />
                 </div>
-                <div className="text-3xl font-black text-emerald-400">₹ {totalRemainingBudget.toLocaleString('en-IN')}</div>
-                <p className="text-[10px] text-slate-500">Allocated limit: ₹ {wallet.allocated.toLocaleString('en-IN')}</p>
+                <div className="text-[26px] leading-8 font-semibold tabular-nums text-[var(--sd-text-heading)]">₹{totalRemainingBudget.toLocaleString('en-IN')}</div>
+                <div className="space-y-1.5">
+                  <div className="h-1.5 w-full rounded-full bg-[var(--sd-track-bg)] overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-[var(--sd-accent)] transition-all duration-150"
+                      style={{
+                        width: `${wallet.allocated > 0 ? Math.min(Math.round((wallet.spent / wallet.allocated) * 100), 100) : 0}%`
+                      }}
+                    />
+                  </div>
+                  <p className="text-[12px] text-[var(--sd-text-caption)] tabular-nums">of ₹{wallet.allocated.toLocaleString('en-IN')} allocated</p>
+                </div>
               </div>
 
-              <div className="bg-slate-900/40 border border-slate-900 rounded-2xl p-6 space-y-2 relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-24 h-24 bg-amber-500/5 rounded-full blur-xl" />
-                <div className="flex items-center justify-between text-slate-500">
-                  <span className="text-[10px] font-bold uppercase tracking-widest">Spent Budget</span>
-                  <DollarSign className="h-5 w-5 text-amber-400" />
+              <div className="sd-card p-5 space-y-3">
+                <div className="flex items-center justify-between text-[var(--sd-text-body)]">
+                  <span className="text-[13px] font-medium">Budget used</span>
+                  <DollarSign className="h-4 w-4 text-[var(--sd-text-caption)]" />
                 </div>
-                <div className="text-3xl font-extrabold text-slate-300">₹ {wallet.spent.toLocaleString('en-IN')}</div>
-                <p className="text-[10px] text-slate-500">Approved Faculty drawdowns</p>
+                <div className="text-[26px] leading-8 font-semibold tabular-nums text-[var(--sd-text-heading)]">₹{wallet.spent.toLocaleString('en-IN')}</div>
+                <p className="text-[12px] text-[var(--sd-text-caption)]">Approved by faculty</p>
               </div>
             </div>
 
             {/* Proposals Logs */}
             <div className="space-y-4">
-              <h3 className="text-lg font-bold tracking-tight">Proposal Deployment Manifest Logs</h3>
+              <h3 className="text-[16px] font-semibold text-[var(--sd-text-heading)]" style={{ fontFamily: 'var(--font-sans)' }}>Event proposals</h3>
               
               {isLoading ? (
-                <div className="py-12 flex justify-center items-center">
-                  <Loader2 className="h-6 w-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
+                <div className="sd-card py-12 flex justify-center items-center">
+                  <Loader2 className="h-5 w-5 text-[var(--sd-text-body)] animate-spin" />
                 </div>
               ) : events.length === 0 ? (
-                <div className="border border-dashed border-slate-800 rounded-2xl py-12 text-center text-slate-500 text-xs">
-                  No event proposals created yet. Click "Propose New Event" to start.
+                <div className="sd-card py-14 px-6 text-center space-y-4">
+                  <p className="text-[14px] font-medium text-[var(--sd-text-heading)]">No events yet</p>
+                  <button
+                    onClick={() => setIsModalOpen(true)}
+                    className="sd-primary-btn inline-flex items-center justify-center gap-2 text-white font-medium text-[14px] px-4 py-2.5 rounded-[8px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sd-accent)] focus-visible:ring-offset-2 cursor-pointer"
+                  >
+                    <Plus className="h-4 w-4" /> New event
+                  </button>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 gap-4">
+                <div className="space-y-3">
                   {events.map((event) => {
                     const isLive = String(event.status).toUpperCase() === 'LIVE';
                     const attendeeCount = event.attendees ? event.attendees.length : 0;
                     const isExpanded = expandedEventId === event._id;
 
-                    const statusBadgeClass = {
-                      LIVE: 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20',
-                      PENDING_APPROVAL: 'bg-amber-500/10 text-amber-400 border border-amber-500/20 animate-pulse',
-                      REJECTED: 'bg-red-500/10 text-red-400 border border-red-500/20'
-                    }[event.status] || 'bg-slate-500/10 text-slate-400 border border-slate-500/20';
+                    const statusMeta = {
+                      LIVE: { label: 'Live', pillClass: 'bg-green-100 text-green-800', dotClass: 'bg-green-600' },
+                      PENDING_APPROVAL: { label: 'Pending review', pillClass: 'bg-amber-100 text-amber-800', dotClass: 'bg-amber-600' },
+                      REJECTED: { label: 'Rejected', pillClass: 'bg-red-100 text-red-800', dotClass: 'bg-red-600' }
+                    }[event.status] || { label: String(event.status || 'Unknown'), pillClass: 'bg-slate-100 text-slate-700', dotClass: 'bg-slate-500' };
+
+                    const formattedDate = new Date(event.date).toLocaleDateString('en-GB', {
+                      day: 'numeric',
+                      month: 'short',
+                      year: 'numeric'
+                    });
 
                     return (
                       <div 
                         key={event._id} 
-                        className="bg-slate-900/20 border border-slate-900 rounded-2xl p-6 hover:border-slate-850 transition-all flex flex-col gap-4"
+                        className="sd-card p-5 flex flex-col gap-4"
                       >
-                        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                          <div className="space-y-2 max-w-2xl">
-                            <div className="flex flex-wrap items-center gap-3">
-                              <h4 className="text-base font-extrabold text-white tracking-tight">{event.title}</h4>
-                              <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${statusBadgeClass}`}>
-                                {event.status === 'PENDING_APPROVAL' ? 'Pending Review' : event.status}
+                        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                          <div className="space-y-2 max-w-2xl min-w-0">
+                            <div className="flex flex-wrap items-center gap-2.5">
+                              <h4 className="text-[15px] font-semibold text-[var(--sd-text-heading)] capitalize" style={{ fontFamily: 'var(--font-sans)' }}>{event.title}</h4>
+                              <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[12px] font-medium ${statusMeta.pillClass}`}>
+                                <span className={`h-1.5 w-1.5 rounded-full ${statusMeta.dotClass}`} />
+                                {statusMeta.label}
                               </span>
-                              {event.budgetRequested > 0 && (
-                                <span className="text-[10px] font-mono text-amber-400 bg-amber-500/5 px-2 py-0.5 rounded border border-amber-500/10">
-                                  ₹ {event.budgetRequested.toLocaleString('en-IN')} Requested
-                                </span>
-                              )}
                             </div>
                             
-                            <p className="text-xs text-slate-400 leading-relaxed">{event.description}</p>
+                            <p className="text-[14px] text-[var(--sd-text-body)] leading-relaxed line-clamp-2">{event.description}</p>
                             
-                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-slate-500 font-mono">
-                              <span className="flex items-center gap-1"><Calendar className="h-3.5 w-3.5" /> {new Date(event.date).toLocaleDateString()}</span>
-                              <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" /> {event.venue}</span>
-                              <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" /> Max Cap: {event.maxCapacity}</span>
-                              {event.ticketPrice > 0 && <span className="text-emerald-400 font-semibold">Price: ₹ {event.ticketPrice}</span>}
+                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px] text-[var(--sd-text-caption)] pt-0.5">
+                              <span className="inline-flex items-center gap-1.5"><Calendar className="h-3.5 w-3.5" /> {formattedDate}</span>
+                              <span className="inline-flex items-center gap-1.5" title={`Venue: ${event.venue}`}><MapPin className="h-3.5 w-3.5" /> Venue {event.venue}</span>
+                              <span className="inline-flex items-center gap-1.5 tabular-nums"><Users className="h-3.5 w-3.5" /> {event.maxCapacity} seats</span>
+                              <span className="tabular-nums">{event.ticketPrice > 0 ? `₹${event.ticketPrice.toLocaleString('en-IN')}` : 'Free'}</span>
+                              <span className="tabular-nums">
+                                {event.budgetRequested > 0 ? `₹${event.budgetRequested.toLocaleString('en-IN')} requested` : 'No budget requested'}
+                              </span>
                             </div>
                           </div>
 
-                          <div className="flex flex-wrap gap-2 self-start md:self-center shrink-0">
+                          <div className="flex flex-wrap gap-2 self-start shrink-0">
                             {isLive && (
                               <button
                                 onClick={() => setDisplayQrEvent(event)}
-                                className="flex items-center gap-1.5 px-3 py-2 bg-slate-950 hover:bg-slate-900 border border-slate-800 text-[10px] font-bold uppercase tracking-wider text-indigo-400 hover:text-indigo-300 rounded-xl transition-all"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--sd-control-bg)] hover:bg-[var(--sd-control-hover)] border border-[var(--sd-control-border)] text-[13px] font-medium text-[var(--sd-text-heading)] rounded-[8px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sd-accent)] cursor-pointer"
                               >
-                                <QrCode className="h-3.5 w-3.5" /> Display QR
+                                <QrCode className="h-3.5 w-3.5 text-[var(--sd-text-body)]" /> Show QR code
                               </button>
                             )}
                             
                             {isLive && (
                               <button
                                 onClick={() => toggleAttendeesTray(event._id)}
-                                className="flex items-center gap-1.5 px-3 py-2 bg-slate-950 hover:bg-slate-900 border border-slate-800 text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-white rounded-xl transition-all"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--sd-control-bg)] hover:bg-[var(--sd-control-hover)] border border-[var(--sd-control-border)] text-[13px] font-medium text-[var(--sd-text-heading)] rounded-[8px] transition-colors duration-150 tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sd-accent)] cursor-pointer"
                               >
-                                <Users className="h-3.5 w-3.5" /> Attendees ({attendeeCount})
-                                {isExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                                <Users className="h-3.5 w-3.5 text-[var(--sd-text-body)]" /> Attendees · {attendeeCount}
+                                {isExpanded ? <ChevronUp className="h-3.5 w-3.5 text-[var(--sd-text-body)]" /> : <ChevronDown className="h-3.5 w-3.5 text-[var(--sd-text-body)]" />}
                               </button>
                             )}
                           </div>
@@ -562,10 +632,10 @@ const LeaderDashboard = () => {
 
                         {/* Faculty Review Notes */}
                         {event.reviewNote && (
-                          <div className="p-3 bg-slate-950/60 rounded-xl border border-slate-900 text-xs text-slate-400 flex items-start gap-2">
-                            <MessageSquare className="h-4 w-4 text-slate-600 mt-0.5 shrink-0" />
+                          <div className="p-3 bg-[var(--sd-inset-bg)] rounded-[10px] border border-[var(--sd-divider)] text-[13px] text-[var(--sd-text-body)] flex items-start gap-2">
+                            <MessageSquare className="h-4 w-4 text-[var(--sd-text-caption)] mt-0.5 shrink-0" />
                             <div>
-                              <span className="font-bold text-slate-500">Review Note: </span>
+                              <span className="font-medium text-[var(--sd-text-heading)]">Review note: </span>
                               <span>{event.reviewNote}</span>
                             </div>
                           </div>
@@ -573,25 +643,40 @@ const LeaderDashboard = () => {
 
                         {/* Slide open attendee roster */}
                         {isLive && isExpanded && (
-                          <div className="mt-2 p-4 bg-slate-950 border border-slate-850 rounded-xl space-y-3 animate-fadeIn">
-                            <div className="border-b border-slate-900 pb-2 flex items-center justify-between">
-                              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Live Seat Allocation Manifest</span>
-                              <span className="text-[10px] font-mono text-slate-600">Capacity Load: {attendeeCount} / {event.maxCapacity}</span>
+                          <div className="sd-card p-4 space-y-3">
+                            <div className="pb-2.5 border-b border-[var(--sd-divider)] flex items-center justify-between">
+                              <span className="text-[13px] font-medium text-[var(--sd-text-heading)]">Attendees</span>
+                              <span className="text-[12px] text-[var(--sd-text-caption)] tabular-nums">{attendeeCount} / {event.maxCapacity} registered</span>
                             </div>
                             
                             {attendeeCount === 0 ? (
-                              <p className="text-xs text-slate-600 py-2 italic">No students registered yet.</p>
+                              <p className="text-[13px] text-[var(--sd-text-body)] py-2">No students registered yet.</p>
                             ) : (
-                              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+                              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
                                 {event.attendees.map((student, idx) => {
                                   const attended = event.attendedStudents && event.attendedStudents.includes(student);
+                                  const initials = String(student || '?')
+                                    .trim()
+                                    .split(/\s+/)
+                                    .slice(0, 2)
+                                    .map((part) => part[0]?.toUpperCase() || '')
+                                    .join('') || '?';
+
                                   return (
                                     <div 
                                       key={idx} 
-                                      className="bg-slate-900/40 border border-slate-900/60 p-2.5 rounded-xl flex items-center justify-between text-xs font-semibold text-slate-300"
+                                      className="bg-[var(--sd-inset-bg)] border border-[var(--sd-divider)] px-3 py-2 rounded-[10px] flex items-center justify-between gap-2.5"
                                     >
-                                      <span className="truncate">{student}</span>
-                                      <span className={`h-2 w-2 rounded-full ${attended ? 'bg-emerald-500 animate-pulse' : 'bg-slate-800'}`} title={attended ? 'Attended' : 'Absent'} />
+                                      <div className="flex items-center gap-2.5 min-w-0">
+                                        <div className="h-6 w-6 rounded-full bg-[var(--sd-control-bg)] border border-[var(--sd-control-border)] flex items-center justify-center text-[11px] font-medium text-[var(--sd-text-heading)] shrink-0">
+                                          {initials}
+                                        </div>
+                                        <span className="text-[13px] font-medium text-[var(--sd-text-heading)] truncate">{student}</span>
+                                      </div>
+                                      <span
+                                        className={`h-2 w-2 rounded-full shrink-0 ${attended ? 'bg-green-600' : 'bg-slate-300'}`}
+                                        title={attended ? 'Attended' : 'Registered'}
+                                      />
                                     </div>
                                   );
                                 })}

@@ -1,5 +1,6 @@
 // backend/controllers/authController.js
 const User = require('../models/User');
+const Club = require('../models/Club');
 const jwt = require('jsonwebtoken');
 const { AppError, catchAsync } = require('../middleware/errorHandler');
 const { env } = require('../config/db');
@@ -44,6 +45,23 @@ exports.signup = catchAsync(async (req, res, next) => {
     interests: interests || [],
     skills: skills || []
   });
+
+  // Auto-relink any club whose leaderEmail matches this newly registered user,
+  // provided the previous leader user record was deleted (orphaned club).
+  const matchingClubs = await Club.find({ leaderEmail: newUser.email.toLowerCase() });
+  let relinked = false;
+  for (const club of matchingClubs) {
+    const previousLeaderExists = await User.exists({ _id: club.leader });
+    if (!previousLeaderExists) {
+      club.leader = newUser._id;
+      await club.save();
+      relinked = true;
+    }
+  }
+  if (relinked && newUser.role === 'student') {
+    newUser.role = 'club_leader';
+    await newUser.save({ validateBeforeSave: false });
+  }
 
   signAndSendToken(newUser, 201, res);
 });

@@ -16,6 +16,7 @@ router.get('/my-club', protect, restrictTo('club_leader'), clubController.getMyC
 
 // Administrative access controls
 router.post('/', protect, restrictTo('faculty'), clubController.createClub);
+router.patch('/:clubId/leader', protect, restrictTo('faculty'), clubController.reassignClubLeader);
 
 // Club Leader recruitment configurations
 router.patch('/recruitment', protect, restrictTo('club_leader'), clubController.updateRecruitmentSettings);

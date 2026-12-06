@@ -29,6 +29,11 @@ const FacultyDashboard = () => {
   const [newClubDesc, setNewClubDesc] = useState('');
   const [isProvisioning, setIsProvisioning] = useState(false);
 
+  // Leader Reassignment States
+  const [reassigningClubId, setReassigningClubId] = useState(null);
+  const [reassignEmail, setReassignEmail] = useState('');
+  const [isReassigning, setIsReassigning] = useState(false);
+
   const fetchFacultyData = async () => {
     try {
       setIsLoading(true);
@@ -153,6 +158,27 @@ const FacultyDashboard = () => {
       alert(err.response?.data?.message || 'Failed to provision new campus club.');
     } finally {
       setIsProvisioning(false);
+    }
+  };
+
+  const handleReassignLeader = async (clubId) => {
+    if (!reassignEmail.trim()) return;
+    setIsReassigning(true);
+    try {
+      const res = await api.patch(`/clubs/${clubId}/leader`, {
+        leaderEmail: reassignEmail.trim()
+      });
+      const updatedClub = res.data?.data?.club;
+      if (updatedClub) {
+        setClubs(prev => prev.map(c => c._id === clubId ? updatedClub : c));
+      }
+      alert(res.data?.message || 'Club leader reassigned successfully!');
+      setReassigningClubId(null);
+      setReassignEmail('');
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to reassign club leader.');
+    } finally {
+      setIsReassigning(false);
     }
   };
 
@@ -526,6 +552,44 @@ const FacultyDashboard = () => {
                         <div className="pt-2 border-t border-slate-900/60 flex items-center justify-between text-[10px] text-slate-400 font-mono">
                           <span>Remaining Budget:</span>
                           <span className="font-bold text-slate-200">₹ {remainingBudget.toLocaleString('en-IN')}</span>
+                        </div>
+
+                        <div className="pt-2 border-t border-slate-900/60 space-y-2">
+                          <div className="flex items-center justify-between text-[10px] text-slate-400">
+                            <span className="truncate max-w-[160px]" title={club.leader?.email || club.leaderEmail || ''}>
+                              Leader: <span className="text-slate-200 font-semibold">{club.leader?.email || club.leaderEmail || 'Unassigned'}</span>
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setReassigningClubId(reassigningClubId === club._id ? null : club._id);
+                                setReassignEmail(club.leader?.email || club.leaderEmail || '');
+                              }}
+                              className="text-indigo-400 hover:text-indigo-300 font-bold shrink-0 cursor-pointer"
+                            >
+                              {reassigningClubId === club._id ? 'Cancel' : 'Reassign'}
+                            </button>
+                          </div>
+
+                          {reassigningClubId === club._id && (
+                            <div className="flex gap-1.5">
+                              <input
+                                type="email"
+                                value={reassignEmail}
+                                onChange={(e) => setReassignEmail(e.target.value)}
+                                placeholder="New leader email..."
+                                className="flex-1 min-w-0 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-[11px] text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500"
+                              />
+                              <button
+                                type="button"
+                                disabled={isReassigning || !reassignEmail.trim()}
+                                onClick={() => handleReassignLeader(club._id)}
+                                className="px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-[10px] font-bold rounded-lg shrink-0 cursor-pointer"
+                              >
+                                {isReassigning ? '...' : 'Save'}
+                              </button>
+                            </div>
+                          )}
                         </div>
                       </div>
                     );
